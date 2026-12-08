@@ -184,3 +184,62 @@ Arbre `do while`
 Arbre `for`
 
 ![arbre_for](../assets/arbre_for.png)
+
+### Fonctions
+
+Définition de fonction `ND_FUNC`
+
+![arbre_func](../assets/arbre_func.png)
+
+```cpp
+.<ident>
+resn <nbvar>
+gennode(N.children[0]); // ND_BLOCK
+push 0
+ret
+```
+
+## avec `ident` nom de la fonction et `nbvar` l'étiquette du `ND_FUNC`
+
+Appel de fonction `ND_CALL`
+
+![arbre_call_fuc](../assets/arbre_call_func.png)
+
+```cpp
+prep <ident>
+// empiler tous les paramètres (enfants)
+call <nbvar> // avec N nombre d'enfant (N.nb_children - 1)
+```
+
+---
+
+Et le return `ND_RETURN`
+
+![arbre_return](../assets/arbre_return.png)
+
+Code de `E` suivi de `ret`
+
+Ajouter dans la liste de simple instruction.
+
+---
+
+> ⚠️ Fonction `main` du compilateur
+
+Maintenant on appelle la fonction `main()`
+
+```cpp
+...
+    while (current.type != TOK_EOS) {
+        // Affichage (debug)
+        // displayToken(current);
+
+        // Appel à gencode
+        gencode();
+        // printf("dbg\n");
+    }
+    printf(".start\n");
+    printf(".prep main\n");
+    printf(".call 0\n");
+    printf("halt\n");
+...
+```

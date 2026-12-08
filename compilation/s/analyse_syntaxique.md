@@ -570,3 +570,99 @@ else if (check(TOK_FOR)) {
     accept(TOK_C_PARENTHESIS);
 }
 ```
+
+#### Fonctions
+
+Instructions fourni par la machine :
+
+##### `prep <nom_fonction>`
+
+Prepare l'appel de la fonction, et alloue **2 valeurs** sur la pile :
+
+- adresse de `<nom_fonction>`
+- adresse de **BP**
+
+##### `call 0`
+
+Jump vers `<nom_fonction>`
+
+Déplace **SP** à la même position que **BP**
+
+Il prend l'adresse de `<nom_fonction>`, et l'a remplace par l'adresse de retour.
+
+Execute la fonction
+
+Puis remet **SP = BP** (si variables locales dans la fonction).
+
+le chiffre après `call` signifie le nombre d'arguments de la fonction, et donc combien de valeurs il faut dépiler après l'appel.
+
+###### `ret`
+
+Restaure **BP** à la valeur avant le `prep` et `call`
+
+Ca dépile les 2 truc de la pile, puis empile la valeur de retour.
+
+---
+
+`F` $\rightarrow$ `int` `ident` `(`
+
+_Paramètres :_ ( `int ident` ( `,` `int` `ident` )\* )?
+
+`)` `I`
+
+Il faut créer le noeud `ND_FUNC`
+
+Il faut pour chaque variable l'ajouter à la **table de symbole**, et lui attribuer le premier numéro disponible.
+
+Dans la méthode `Function()` :
+
+```
+// Signature
+accept(TOK_INT);
+accept(TOK_IDENT);
+Node n = node_i(ND_FUNC, last.ident);
+Node b = node(ND_BLOCK);
+add_child(n, b);
+// Paramètres
+accept(TOK_O_PARENTHESIS);
+while (!check(TOK_C_PARENTHESIS)) {
+    accept(TOK_INT);
+    accept(TOK_IDENT);
+    Node p = node_i(ND_DECL, last.ident);
+    add_child(b, p);
+    check(TOK_COMMA);
+}
+add_child(b, Instruction());
+return n;
+```
+
+---
+
+`S` $\rightarrow$ `A` ( `(` ( `E` ( `,` `E` )\* ) ? `)` )?
+
+Dans la méthode `Suffix()` :
+
+```
+Node a = Atomic();
+if (check(TOK_O_PARENTHESIS)) {
+    Node n = node_1(ND_CALL, a);
+    while (!check(TOK_C_PARENTHESIS)) {
+        add_child(n, Expression());
+        check(TOK_COMMA);
+    }
+    return n;
+}
+return a;
+```
+
+---
+
+`I` $\rightarrow$ $...$ `|` `return` `E` `;`
+
+```
+if (check(TOK_RETURN)) {
+    Node n = node_1(ND_RETURN, Expression());
+    accept(TOK_SEMICOLON);
+    return n;
+}
+```
